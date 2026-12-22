@@ -1,0 +1,15 @@
+{
+  "name": "warm-island",
+  "version": "1.0.0",
+  "description": "Type, and a painted island rises from the sea, one letter at a time.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "build": "node tools/build.mjs",
+    "film": "node tools/film.mjs"
+  },
+  "dependencies": { "three": "^0.188.0" },
+  "devDependencies": { "esbuild": "^0.28.2", "playwright-core": "^1.66.1" }
+}

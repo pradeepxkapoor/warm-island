@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Warm Island</title>
+<meta name="description" content="Type, and a painted island rises from the sea, one letter at a time. Write whale, storm, rain or night and see what comes.">
+<meta name="theme-color" content="#2b7078">
+<meta property="og:title" content="Warm Island"><meta property="og:description" content="Type, and a painted island rises from the sea, one letter at a time. Write whale, storm, rain or night and see what comes."><meta property="og:type" content="website"><meta property="og:image" content="./og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23246872'/%3E%3Cellipse cx='16' cy='24' rx='12' ry='4' fill='%23fbeedd'/%3E%3Cpath d='M6 19h20l-2 5c-4 2-12 2-16 0z' fill='%239c4a50'/%3E%3Cellipse cx='16' cy='19' rx='10' ry='3' fill='%23eeb183'/%3E%3Cpath d='M15 9h2v10h-2z' fill='%236b3d4a'/%3E%3Ccircle cx='16' cy='9' r='6' fill='%23e2553a'/%3E%3C/svg%3E">
+<style>
+html{scroll-padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b7078;overscroll-behavior:none;touch-action:manipulation}
+canvas{position:fixed;left:0;top:0;display:block;opacity:0;transition:opacity .7s ease-out}
+.on canvas{opacity:1}
+.demo canvas{transition:none}
+.demo #u,.flat #u,.flat #t{display:none}
+#flat{display:none}
+.flat #flat{display:grid;position:fixed;inset:0;place-content:center;justify-items:center;gap:22px;color:#fbeedd;font:italic 21px/1.5 Palatino,Georgia,serif;text-align:center;padding:24px}
+#flat img{width:min(86vw,900px);border-radius:3px}
+/* The real input sits invisibly over the painted words; the water draws them. */
+#t{position:fixed;left:50%;transform:translateX(-50%);width:min(88vw,900px);height:120px;box-sizing:border-box;border:0;padding:0;background:none;color:transparent;caret-color:transparent;outline:0;font:20px/1.4 Georgia,serif;text-align:center;resize:none;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#t::selection{background:rgba(251,238,221,.22);color:transparent}
+#u{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;gap:2px}
+#u button{width:44px;height:44px;border:0;border-radius:50%;background:none;color:#47303f;opacity:.55;cursor:pointer;padding:12px;transition:opacity .3s,color 1.5s;touch-action:manipulation}
+#u button:hover,#u button:focus-visible{opacity:1}
+#u button:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
+body.dusk #u button{color:#fbeedd}
+#u svg{width:20px;height:20px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#u .ok .a,#u .b,#mute[aria-pressed=false] .off,#mute[aria-pressed=true] .on{display:none}
+#u .ok .b{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<textarea id="t" rows="1" aria-label="Write, and an island grows" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></textarea>
+<div id="u">
+<button id="copy" aria-label="Copy a link to this place"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="a"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.600"/><path d="M14 10a4.500 4.500 0 0 0-6.400 0l-3.200 3.200a4.500 4.500 0 0 0 6.400 6.400L12 18.400"/></g><path class="b" d="M5 13l4.500 4.500L19 7"/></svg></button>
+<button id="card" aria-label="Save a postcard of this place"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="a"><path d="M3.500 5.500h17v13h-17z"/><path d="M6.500 15.500l4-4.500 3 3 2-2 2 3.500"/><path d="M16 8.700h.01"/></g><path class="b" d="M5 13l4.500 4.500L19 7"/></svg></button>
+<button id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3.500L12 18V6L7.500 10z"/><path class="on" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 10l5 5M21 10l-5 5"/></svg></button>
+</div>
+<div id="flat"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<noscript><p style="position:fixed;inset:40% 0 auto;text-align:center;color:#fbeedd;font:italic 21px Georgia,serif">This island is grown with JavaScript.</p></noscript>
+<script>addEventListener('error',function(){var f=document.getElementById('flat');if(!document.body.classList.contains('flat')||f.firstChild)return;var i=new Image;i.alt='A small painted archipelago at dusk, its lanterns lit';i.onerror=function(){i.onerror=null;i.src='./public/og.jpg'};i.src='./og.jpg';f.append(i,'This island grows with WebGL, which this browser has turned off.')})</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

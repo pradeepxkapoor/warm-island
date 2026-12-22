@@ -1,0 +1,8 @@
+node_modules/
+dist/
+out/
+score/samples/
+score/*.npz
+score/*.wav
+__pycache__/
+.DS_Store
